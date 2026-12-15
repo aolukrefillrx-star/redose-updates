@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RE:DOSE — Mobile Scanner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, html[data-theme="light"] {
+      --neu-bg: #e7ebf0;
+      --neu-elev: #edf1f6;
+      --neu-recess: #e0e5ec;
+      --neu-out: 8px 8px 18px rgba(163, 177, 198, 0.58), -8px -8px 18px rgba(255, 255, 255, 0.94);
+      --neu-out-sm: 4px 4px 10px rgba(163, 177, 198, 0.54), -4px -4px 10px rgba(255, 255, 255, 0.94);
+      --neu-in: inset 4px 4px 9px rgba(163, 177, 198, 0.55), inset -4px -4px 9px rgba(255, 255, 255, 0.94);
+      --neu-in-sm: inset 3px 3px 6px rgba(163, 177, 198, 0.52), inset -3px -3px 6px rgba(255, 255, 255, 0.94);
+      --ink: #27323f;
+      --muted: #687688;
+      --line: rgba(148, 163, 184, 0.28);
+      --accent: #0072ff;
+      --accent-grad: linear-gradient(110deg, #006cff 0%, #00b4ff 55%, #006cff 100%);
+      --teal: #0ea572;
+      --teal-grad: linear-gradient(135deg, #10b981 0%, #0b8a60 100%);
+      --coral: #e13d48;
+      --amber: #d97706;
+    }
+    html[data-theme="dark"] {
+      --neu-bg: #1b212b;
+      --neu-elev: #222936;
+      --neu-recess: #151a23;
+      --neu-out: 8px 8px 18px rgba(7, 10, 15, 0.74), -6px -6px 14px rgba(42, 52, 68, 0.42);
+      --neu-out-sm: 4px 4px 10px rgba(7, 10, 15, 0.68), -3px -3px 8px rgba(42, 52, 68, 0.38);
+      --neu-in: inset 4px 4px 9px rgba(7, 10, 15, 0.70), inset -3px -3px 8px rgba(42, 52, 68, 0.36);
+      --neu-in-sm: inset 3px 3px 6px rgba(7, 10, 15, 0.65), inset -2px -2px 6px rgba(42, 52, 68, 0.32);
+      --ink: #e8eef7;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.16);
+      --accent: #38a3ff;
+      --accent-grad: linear-gradient(110deg, #006cff 0%, #00b4ff 60%, #0072ff 100%);
+      --teal: #34d399;
+      --teal-grad: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --coral: #fb7185;
+      --amber: #fbbf24;
+    }
+
+    * { box-sizing: border-box; font-family: 'Prompt', 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 12px 24px;
+      background: var(--neu-bg); color: var(--ink);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .app-shell {
+      width: 100%; max-width: 470px;
+      background: var(--neu-bg); border-radius: 30px; padding: 20px 18px;
+      box-shadow: var(--neu-out);
+    }
+    .brand-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+    }
+    .brand-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 15px; overflow: hidden;
+      background: #ffffff; display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: var(--neu-out-sm);
+    }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .ver-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: rgba(0, 114, 255, 0.12); color: var(--accent);
+    }
+    .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .icon-circle {
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--neu-bg); box-shadow: var(--neu-out-sm);
+      color: var(--ink); font-size: 17px; cursor: pointer; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .icon-circle:active { box-shadow: var(--neu-in-sm); }
+
+    label.field-lbl { display: block; font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 0 0 6px 4px; }
+    input[type="text"], input[type="password"], input[type="number"], select {
+      width: 100%; padding: 13px 16px; margin-bottom: 13px;
+      border: none; border-radius: 16px;
+      background: var(--neu-bg); box-shadow: var(--neu-in);
+      font-size: 16px; font-weight: 600; color: var(--ink); outline: none;
+    }
+    input:focus, select:focus { box-shadow: var(--neu-in), 0 0 0 2px rgba(0, 114, 255, 0.35); }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .auth-tab {
+      padding: 10px; border-radius: 999px; border: none; cursor: pointer;
+      background: var(--neu-bg); box-shadow: var(--neu-out-sm);
+      font-size: 13px; font-weight: 700; color: var(--muted);
+    }
+    .auth-tab.active { background: var(--accent-grad); color: #fff; box-shadow: 0 6px 14px -4px rgba(0, 114, 255, 0.45); }
+
+    .remember-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+      font-size: 13.5px; color: var(--ink); cursor: pointer;
+      padding: 11px 14px; border-radius: 16px; background: var(--neu-bg); box-shadow: var(--neu-out-sm);
+    }
+    .remember-row input { width: 20px; height: 20px; accent-color: #0072ff; flex-shrink: 0; margin: 0; }
+    .remember-row.had-check { background: rgba(225, 61, 72, 0.10); border: 1.5px solid rgba(225, 61, 72, 0.45); }
+
+    .btn {
+      width: 100%; padding: 14px 16px; border: none; border-radius: 999px;
+      font-size: 15.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--accent-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(0, 114, 255, 0.55); }
+    .btn-success { background: var(--teal-grad); color: #fff; box-shadow: 0 10px 22px -6px rgba(14, 165, 114, 0.52); }
+    .btn-soft { background: var(--neu-bg); color: var(--ink); box-shadow: var(--neu-out-sm); }
+    .btn-danger-soft { background: var(--neu-bg); color: var(--coral); box-shadow: var(--neu-out-sm); font-size: 13.5px; padding: 12px; margin-top: 12px; }
+
+    .neu-card {
+      background: var(--neu-bg); border-radius: 22px; padding: 14px; margin-bottom: 13px;
+      box-shadow: var(--neu-out-sm);
+    }
+    .patient-hn-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .hn-pill { font-size: 12px; font-weight: 800; color: var(--accent); background: rgba(0, 114, 255, 0.11); padding: 4px 11px; border-radius: 99px; }
+    .appt-pill { font-size: 11.5px; font-weight: 700; color: var(--teal); background: rgba(14, 165, 114, 0.13); padding: 4px 10px; border-radius: 99px; }
+    .patient-name { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .meta-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .phone-bar { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
+    .call-btn {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--teal-grad); color: #fff; text-decoration: none;
+      font-size: 13.5px; font-weight: 700; padding: 10px 12px; border-radius: 999px;
+      box-shadow: 0 6px 14px -4px rgba(14, 165, 114, 0.45);
+    }
+    .edit-phone-btn {
+      background: var(--neu-bg); color: var(--ink); border: none; box-shadow: var(--neu-out-sm);
+      padding: 10px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .safety-alert { border-radius: 18px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.4; box-shadow: var(--neu-out-sm); }
+    .safety-alert.allergy-crit { background: rgba(225, 61, 72, 0.15); border: 1.5px solid rgba(225, 61, 72, 0.65); color: var(--coral); }
+    .risk-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .badge-had { background: rgba(225, 61, 72, 0.16); color: var(--coral); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .badge-lasa { background: rgba(245, 158, 11, 0.18); color: var(--amber); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+
+    .multi-drug-alert { background: rgba(245, 158, 11, 0.11); border: 1.5px solid rgba(217, 119, 6, 0.42); border-radius: 20px; padding: 12px 13px; margin-bottom: 13px; }
+    .multi-drug-title { font-size: 13px; font-weight: 800; color: var(--amber); margin-bottom: 8px; }
+    .other-drug-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--neu-bg); box-shadow: var(--neu-out-sm);
+      border-radius: 14px; padding: 9px 11px; margin-bottom: 7px;
+    }
+    .other-drug-item:last-child { margin-bottom: 0; }
+    .switch-drug-btn {
+      background: var(--accent-grad); color: #fff; border: none; border-radius: 999px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+
+    .drug-title { font-size: 17.5px; font-weight: 800; color: var(--accent); margin-bottom: 10px; line-height: 1.3; }
+    .qty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .qty-pill { background: var(--neu-bg); box-shadow: var(--neu-in-sm); border-radius: 16px; padding: 10px 6px; }
+    .qty-pill span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .qty-pill b { font-size: 19px; color: var(--ink); font-weight: 800; }
+    .qty-pill.owed { background: rgba(225, 61, 72, 0.10); box-shadow: var(--neu-out-sm); border: 1px solid rgba(225, 61, 72, 0.32); }
+    .qty-pill.owed span, .qty-pill.owed b { color: var(--coral); }
+    .qty-pill.owed b { font-size: 22px; }
+
+    .quick-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .chip-btn {
+      padding: 10px; border-radius: 999px; border: none;
+      background: var(--neu-bg); box-shadow: var(--neu-out-sm);
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .chip-btn.active { background: var(--accent-grad); color: #fff; box-shadow: 0 6px 14px -4px rgba(0, 114, 255, 0.45); }
+
+    .calc-summary { padding: 11px 12px; border-radius: 14px; font-size: 13.5px; font-weight: 700; text-align: center; margin-bottom: 12px; }
+    .calc-complete { background: rgba(14, 165, 114, 0.14); color: var(--teal); border: 1px solid rgba(14, 165, 114, 0.35); }
+    .calc-partial { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(217, 119, 6, 0.35); }
+
+    .log-title { font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .log-item { border-left: 3px solid var(--accent); padding-left: 10px; margin-bottom: 8px; font-size: 12.5px; color: var(--ink); }
+    .log-item:last-child { margin-bottom: 0; }
+    .log-item small { color: var(--muted); }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 38, 0.52);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 9999;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px; background: var(--neu-bg); color: var(--ink);
+      border-radius: 28px; padding: 24px 20px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+    .cele-icon {
+      width: 78px; height: 78px; margin: 0 auto 14px; border-radius: 50%;
+      background: var(--teal-grad); color: #fff; display: grid; place-items: center;
+      font-size: 38px; box-shadow: 0 12px 28px -6px rgba(14, 165, 114, 0.55);
+    }
+    .toast-pill {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1b212b; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+      z-index: 10000; max-width: 90vw; text-align: center;
+    }
+    .mob-search-row { display: flex; gap: 7px; align-items: center; margin-bottom: 13px; }
+    .mob-search-row input { margin-bottom: 0 !important; padding: 10px 14px !important; font-size: 14px !important; border-radius: 999px !important; }
+    .mob-search-btn {
+      border: none; border-radius: 999px; padding: 10px 15px; font-size: 13px; font-weight: 800;
+      background: var(--accent-grad); color: #fff; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(0, 114, 255, 0.45);
+    }
+    .mob-search-results { display: flex; flex-direction: column; gap: 7px; margin-bottom: 13px; }
+    .mob-search-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 16px; background: var(--neu-bg); box-shadow: var(--neu-out-sm);
+      cursor: pointer; text-align: left; border: none; width: 100%; color: var(--ink); font-family: inherit;
+    }
+    .dev-footer { margin-top: 14px; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="brand-head">
+      <div class="brand-left">
+        <div class="brand-icon" aria-label="RE:DOSE">
+          <svg viewBox="0 0 512 512" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="m3Bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dde5f0"/></linearGradient>
+              <linearGradient id="m3Bl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0066ff"/><stop offset="100%" stop-color="#00c4ff"/></linearGradient>
+            </defs>
+            <rect width="512" height="512" fill="url(#m3Bg)"/>
+            <path d="M108 128 H252 C312 128 352 164 352 216 C352 268 312 304 252 304 H168 V384 H108 V128 Z M168 178 V254 H246 C276 254 294 239 294 216 C294 193 276 178 246 178 H168 Z" fill="#141c2b"/>
+            <path d="M242 324 L302 324 L350 384 L286 384 Z" fill="url(#m3Bl)"/>
+            <circle cx="384" cy="184" r="24" fill="#0072ff"/>
+            <circle cx="384" cy="252" r="24" fill="#00c8ff"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title">RE:DOSE <span class="ver-pill">v3.0.0</span></div>
+          <div class="brand-sub">จ่ายเท่าที่จำเป็น ใช้ยาอย่างคุ้มค่า • Mobile</div>
+        </div>
+      </div>
+      <button type="button" class="icon-circle" id="btnMobTheme" onclick="toggleMobileTheme()" title="สลับโหมดสว่าง/มืด">🌙</button>
+    </div>
+
+    <div id="checkingView" style="text-align:center; padding:32px 10px;">
+      <div style="font-size:32px; margin-bottom:10px;">🔄</div>
+      <div style="font-weight:800; color:var(--accent); font-size:15.5px;">กำลังตรวจสอบสิทธิ์เครื่องอัตโนมัติ...</div>
+      <div style="font-size:12px; color:var(--muted); margin-top:4px;">RE:DOSE Supabase Secure Mobile Session</div>
+    </div>
+
+    <div id="loginView" class="hidden">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabAuthPass" onclick="switchAuthMode('pass')">👤 Username / รหัสผ่าน</button>
+        <button type="button" class="auth-tab" id="tabAuthPin" onclick="switchAuthMode('pin')">🔢 PIN 4 หลักด่วน</button>
+      </div>
+
+      <div id="paneAuthPass">
+        <label class="field-lbl">ชื่อผู้ใช้งาน (Username)</label>
+        <input type="text" id="mUser" placeholder="กรอก Username" autocomplete="username">
+        <label class="field-lbl">รหัสผ่าน (Password)</label>
+        <input type="password" id="mPass" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter') mobileLogin()">
+      </div>
+
+      <div id="paneAuthPin" class="hidden">
+        <label class="field-lbl">รหัส PIN 4 หลักของเจ้าหน้าที่</label>
+        <input type="password" id="mPin" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center; letter-spacing:10px; font-size:24px;" onkeydown="if(event.key==='Enter') mobileLogin()">
+      </div>
+
+      <label class="remember-row">
+        <input type="checkbox" id="mRemember" checked> จำการเข้าสู่ระบบไว้ในมือถือเครื่องนี้
+      </label>
+      <div id="loginErrMsg" style="font-size:13px; font-weight:700; color:var(--coral); text-align:center; min-height:20px; margin-bottom:10px;"></div>
+      <button class="btn btn-primary" id="btnLogin" onclick="mobileLogin()">🔐 เข้าสู่ระบบปฏิบัติงาน</button>
+    </div>
+
+    <div id="detailView" class="hidden">
+      <div class="mob-search-row">
+        <input type="text" id="mobSearchInp" placeholder="🔍 ค้นหา HN / ชื่อ / รหัส RF-..." onkeydown="if(event.key==='Enter') runMobileSearch()">
+        <button type="button" class="mob-search-btn" onclick="runMobileSearch()">ค้นหา</button>
+      </div>
+      <div id="mobSearchResults" class="mob-search-results hidden"></div>
+
+      <div id="allergyAlertContent"></div>
+      <div id="patientContent"></div>
+      <div id="multiDrugAlertContent"></div>
+      <div id="completedBanner" class="hidden"></div>
+
+      <div id="actionArea" class="hidden">
+        <div class="neu-card">
+          <label class="field-lbl" style="color:var(--accent);">💊 จำนวนยาที่จ่ายให้ผู้ป่วยครั้งนี้</label>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn active" id="chipFull" onclick="setGiveMode('full')">จ่ายครบทั้งหมด</button>
+            <button type="button" class="chip-btn" id="chipHalf" onclick="setGiveMode('half')">แบ่งจ่ายครึ่งหนึ่ง</button>
+          </div>
+          <input type="number" id="inpGiveNow" min="1" oninput="updateMobileCalc()" style="text-align:center; font-size:24px; color:var(--accent); margin-bottom:10px;">
+          <div id="mobileCalcSummary" class="calc-summary calc-complete"></div>
+
+          <label class="field-lbl">👤 ผู้มารับยาครั้งนี้</label>
+          <select id="mobReceiverType" onchange="toggleMobReceiverName()">
+            <option value="self">ผู้ป่วยมารับเอง</option>
+            <option value="relative">ญาติ / ผู้ดูแลมารับแทน</option>
+            <option value="vhv">อสม. มารับแทน</option>
+          </select>
+          <div id="wrapMobReceiverName" class="hidden">
+            <input type="text" id="mobReceiverName" placeholder="ระบุชื่อผู้มารับแทน / ความสัมพันธ์...">
+          </div>
+        </div>
+
+        <label class="remember-row" id="confirmCheckRow">
+          <input type="checkbox" id="confirmCheck" onchange="toggleBtn()">
+          <b id="confirmCheckLbl">ตรวจสอบชื่อผู้ป่วยและจำนวนยาถูกต้องแล้ว</b>
+        </label>
+
+        <button id="completeBtn" class="btn btn-success" onclick="submitDispense()" disabled style="opacity:0.45;">
+          ✓ ยืนยันและบันทึก Log การจ่ายยา
+        </button>
+      </div>
+
+      <div id="logHistoryContent" style="margin-top:12px;"></div>
+
+      <button class="btn btn-danger-soft" id="btnLogout" onclick="mobileLogout()">🚪 ออกจากระบบ / สลับบัญชี (<span id="lblStaffName">-</span>)</button>
+    </div>
+  </div>
+
+  <div class="dev-footer">
+    <b>RE:DOSE v3.0.0</b> — Smart Refill &amp; Medication Management System<br>
+    พัฒนาโดย Thammathat Samoephak
+  </div>
+
+  <!-- Modal แก้ไขเบอร์โทรผู้ป่วย -->
+  <div id="phoneModal" class="modal-bg hidden" onclick="if(event.target===this) closePhoneModal()">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px; font-size:17px;">📞 เบอร์โทรศัพท์ผู้ป่วย</h3>
+      <div id="phoneModalSub" style="font-size:12.5px; color:var(--muted); margin-bottom:12px;"></div>
+      <input type="text" id="inpMobPhone" placeholder="เช่น 081-234-5678" style="text-align:center;">
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-soft" style="flex:1; padding:11px; font-size:14px;" onclick="closePhoneModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" style="flex:1.2; padding:11px; font-size:14px;" onclick="savePhoneModal()">บันทึกเบอร์โทร</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ฉลองหลังบันทึกสำเร็จ -->
+  <div id="celebrateOverlay" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="cele-icon" id="celeIcon">✓</div>
+      <h2 style="font-size:21px; margin:0 0 8px; font-weight:800;" id="celeTitle">บันทึกข้อมูลสำเร็จ!</h2>
+      <p style="font-size:14px; color:var(--muted); margin:0 0 16px; line-height:1.55;" id="celeDesc"></p>
+      <div id="celeNextDrugBox" style="margin-bottom:10px;"></div>
+      <button class="btn btn-primary" onclick="closeCelebrateOverlay()">ตกลง / ดูประวัติ Log ล่าสุด</button>
+    </div>
+  </div>
+
+  <div id="mobToast" class="toast-pill hidden"></div>
+
+  <script>
+    const DEFAULT_API_ENDPOINT = "https://fvleuyjleikzrpzutdep.supabase.co/functions/v1/mobile-scanner";
+    const ALLOWED_API_REGEX = /^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/mobile-scanner$/i;
+
+    const params = new URLSearchParams(window.location.search);
+    const rawApi = (params.get("api") || "").trim();
+    const API_ENDPOINT = ALLOWED_API_REGEX.test(rawApi) ? rawApi : DEFAULT_API_ENDPOINT;
+
+    let activeRefillId = (params.get("id") || "").trim();
+    let authMode = "pass";
+    let deviceSig = localStorage.getItem("redose_mob_device_sig_v3") || sessionStorage.getItem("redose_mob_device_sig_v3") || "";
+    let currentUser = null;
+    let currentItem = null;
+    let currentLogs = [];
+    let currentOtherPending = [];
+    let currentAllergies = [];
+    let currentHadLasa = { isHad: false, isLasa: false };
+    let currentApptDate = "";
+    let toastTimer = null;
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("mobToast");
+      if (!t) return;
+      t.innerText = msg;
+      t.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function toggleMobileTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+      document.getElementById("btnMobTheme").innerText = cur === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem("redose_mob_theme", cur); } catch (e) {}
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabAuthPass").classList.toggle("active", mode === "pass");
+      document.getElementById("tabAuthPin").classList.toggle("active", mode === "pin");
+      document.getElementById("paneAuthPass").classList.toggle("hidden", mode !== "pass");
+      document.getElementById("paneAuthPin").classList.toggle("hidden", mode !== "pin");
+      document.getElementById("loginErrMsg").innerText = "";
+    }
+
+    async function callApi(payload) {
+      const r = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(deviceSig ? { "x-mobile-token": deviceSig } : {})
+        },
+        body: JSON.stringify({ ...payload, device_sig: deviceSig })
+      });
+      return r.json();
+    }
+
+    async function initBoot() {
+      try {
+        const savedTheme = localStorage.getItem("redose_mob_theme");
+        if (savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          document.getElementById("btnMobTheme").innerText = "☀️";
+        }
+      } catch (e) {}
+
+      if (deviceSig) {
+        try {
+          const res = await callApi({ action: "checkSession" });
+          if (res && res.status === "success" && res.user) {
+            await enterDetailView(res.user);
+            return;
+          }
+        } catch (e) {}
+      }
+      document.getElementById("checkingView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    async function mobileLogin() {
+      const errEl = document.getElementById("loginErrMsg");
+      const btn = document.getElementById("btnLogin");
+      const remember = Boolean(document.getElementById("mRemember")?.checked);
+      errEl.innerText = "";
+
+      let payload = null;
+      if (authMode === "pin") {
+        const pin = (document.getElementById("mPin").value || "").replace(/\D/g, "").trim();
+        if (!/^\d{4}$/.test(pin)) {
+          errEl.innerText = "⚠️ กรุณากรอก PIN ตัวเลข 4 หลัก";
+          return;
+        }
+        payload = { action: "loginPin", pin, remember };
+      } else {
+        const username = (document.getElementById("mUser").value || "").trim();
+        const password = (document.getElementById("mPass").value || "").trim();
+        if (!username || !password) {
+          errEl.innerText = "⚠️ กรุณากรอก Username และ Password ให้ครบ";
+          return;
+        }
+        payload = { action: "login", username, password, remember };
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ กำลังตรวจสอบสิทธิ์...";
+      try {
+        const res = await callApi(payload);
+        if (res && res.status === "success" && res.device_sig && res.user) {
+          deviceSig = res.device_sig;
+          if (remember) {
+            localStorage.setItem("redose_mob_device_sig_v3", deviceSig);
+            sessionStorage.removeItem("redose_mob_device_sig_v3");
+          } else {
+            sessionStorage.setItem("redose_mob_device_sig_v3", deviceSig);
+            localStorage.removeItem("redose_mob_device_sig_v3");
+          }
+          document.getElementById("mPass").value = "";
+          document.getElementById("mPin").value = "";
+          await enterDetailView(res.user);
+        } else {
+          errEl.innerText = "❌ " + (res?.message || "เข้าสู่ระบบไม่สำเร็จ");
+        }
+      } catch (e) {
+        errEl.innerText = "❌ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🔐 เข้าสู่ระบบปฏิบัติงาน";
+      }
+    }
+
+    async function enterDetailView(user) {
+      currentUser = user;
+      document.getElementById("checkingView").classList.add("hidden");
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+      document.getElementById("lblStaffName").innerText = user.name || user.username;
+      if (activeRefillId) {
+        await switchMobileRefill(activeRefillId);
+      } else {
+        document.getElementById("patientContent").innerHTML =
+          '<div class="neu-card" style="text-align:center;color:var(--muted);">พิมพ์ HN, ชื่อผู้ป่วย หรือรหัส <b>RF-</b> ในช่องค้นหาด้านบน หรือสแกน QR บนสติ๊กเกอร์</div>';
+      }
+    }
+
+    async function switchMobileRefill(id) {
+      activeRefillId = String(id || "").trim();
+      document.getElementById("mobSearchResults").classList.add("hidden");
+      closeCelebrateOverlay();
+      if (!activeRefillId) return;
+      document.getElementById("patientContent").innerHTML = '<div class="neu-card" style="text-align:center;">⏳ กำลังโหลดข้อมูลใบค้างยา...</div>';
+      try {
+        const res = await callApi({ action: "getRefill", id: activeRefillId });
+        if (res && res.status === "success" && res.item) {
+          renderRefill(res);
+        } else {
+          currentItem = null;
+          document.getElementById("allergyAlertContent").innerHTML = "";
+          document.getElementById("multiDrugAlertContent").innerHTML = "";
+          document.getElementById("actionArea").classList.add("hidden");
+          document.getElementById("completedBanner").classList.add("hidden");
+          document.getElementById("logHistoryContent").innerHTML = "";
+          document.getElementById("patientContent").innerHTML =
+            `<div class="neu-card" style="text-align:center;color:var(--coral);font-weight:700;">❌ ไม่พบรายการใบค้างยา: ${esc(activeRefillId)}</div>`;
+        }
+      } catch (e) {
+        showToast("โหลดข้อมูลไม่สำเร็จ");
+      }
+    }
+
+    function renderRefill(bundle) {
+      const item = bundle.item;
+      currentItem = item;
+      currentLogs = bundle.logs || [];
+      currentOtherPending = bundle.otherPending || [];
+      currentAllergies = bundle.allergies || [];
+      currentHadLasa = bundle.hadLasa || { isHad: false, isLasa: false };
+      currentApptDate = bundle.appointmentDate || "";
+
+      const algBox = document.getElementById("allergyAlertContent");
+      if (currentAllergies.length > 0) {
+        algBox.innerHTML = `<div class="safety-alert allergy-crit"><b>🚨 แจ้งเตือนประวัติแพ้ยาของผู้ป่วย:</b><br>${currentAllergies.map(a => `• <b>${esc(a.drug)}</b>${a.note ? " (" + esc(a.note) + ")" : ""}`).join("<br>")}</div>`;
+      } else {
+        algBox.innerHTML = "";
+      }
+
+      const riskHtml = (currentHadLasa.isHad || currentHadLasa.isLasa)
+        ? `<div class="risk-badges">${currentHadLasa.isHad ? '<span class="badge-had">🚨 HAD ยาความเสี่ยงสูง</span>' : ""}${currentHadLasa.isLasa ? '<span class="badge-lasa">⚠️ LASA ยาชื่อ/รูปคล้าย</span>' : ""}</div>`
+        : "";
+
+      const phoneClean = String(item.phone || "").replace(/^'/, "").trim();
+      const phoneBar = `<div class="phone-bar">${phoneClean ? `<a class="call-btn" href="tel:${esc(phoneClean)}">📞 โทร ${esc(phoneClean)}</a>` : '<span style="flex:1;font-size:12.5px;color:var(--muted);">ยังไม่มีเบอร์โทร</span>'}<button type="button" class="edit-phone-btn" onclick="openPhoneModal()">✏️ แก้เบอร์</button></div>`;
+
+      document.getElementById("patientContent").innerHTML = `
+        <div class="neu-card">
+          <div class="patient-hn-row">
+            <span class="hn-pill">HN: ${esc(item.hn)} • ${esc(item.id)}</span>
+            ${currentApptDate ? `<span class="appt-pill">📅 นัด: ${esc(currentApptDate)}</span>` : ""}
+          </div>
+          <div class="patient-name">${esc(item.full_name)}</div>
+          <div class="meta-sub">บันทึกเมื่อ: ${esc(item.created_at || "-")} • โดย: ${esc(item.created_by || "-")}</div>
+          ${phoneBar}
+        </div>
+        <div class="neu-card">
+          ${riskHtml}
+          <div class="drug-title">💊 ${esc(item.drug_name)}</div>
+          <div class="qty-grid">
+            <div class="qty-pill"><span>หมอสั่ง</span><b>${Number(item.total_qty || 0)}</b></div>
+            <div class="qty-pill"><span>จ่ายสะสม</span><b>${Number(item.dispensed_qty || 0)}</b></div>
+            <div class="qty-pill owed"><span>ค้างรับ</span><b>${Number(item.refill_qty || 0)}</b></div>
+          </div>
+        </div>`;
+
+      const multiBox = document.getElementById("multiDrugAlertContent");
+      if (currentOtherPending.length > 0) {
+        multiBox.innerHTML = `
+          <div class="multi-drug-alert">
+            <div class="multi-drug-title">⚠️ ผู้ป่วยรายนี้มียาค้างรับตัวอื่นอีก ${currentOtherPending.length} รายการ:</div>
+            ${currentOtherPending.map(o => `
+              <div class="other-drug-item">
+                <div style="min-width:0;font-size:13px;"><b>${esc(o.drug_name)}</b><br><small style="color:var(--coral);">ค้าง ${Number(o.refill_qty || 0)} เม็ด (${esc(o.id)})</small></div>
+                <button type="button" class="switch-drug-btn" onclick="switchMobileRefill('${esc(o.id)}')">เปิดดู ➔</button>
+              </div>`).join("")}
+          </div>`;
+      } else {
+        multiBox.innerHTML = "";
+      }
+
+      const logBox = document.getElementById("logHistoryContent");
+      if (currentLogs.length > 0) {
+        logBox.innerHTML = `
+          <div class="neu-card">
+            <div class="log-title">📋 ประวัติการจ่ายยา (${currentLogs.length} ครั้ง)</div>
+            ${currentLogs.map((lg, idx) => `
+              <div class="log-item">
+                <b>ครั้งที่ ${idx + 1}: ${esc(lg.action_type)}</b> <small>(${esc(lg.timestamp)})</small><br>
+                <small>ผู้ทำรายการ: <b style="color:var(--accent);">${esc(lg.staff_name)}</b> • ${esc(lg.note || ("จ่าย " + lg.action_qty + " คงค้าง " + lg.remaining_refill_qty))}</small>
+              </div>`).join("")}
+          </div>`;
+      } else {
+        logBox.innerHTML = "";
+      }
+
+      const act = document.getElementById("actionArea");
+      const compBanner = document.getElementById("completedBanner");
+      if (item.status === "completed" || item.status === "cancelled" || Number(item.refill_qty) <= 0) {
+        act.classList.add("hidden");
+        compBanner.classList.remove("hidden");
+        const msg = item.status === "cancelled"
+          ? `🚫 <b>รายการนี้ถูกยกเลิกแล้ว</b><br><small>${esc(item.completed_at || "-")}</small>`
+          : `✅ <b>รายการนี้จ่ายยาครบถ้วนแล้ว</b><br><small>ผู้ส่งมอบล่าสุด: ${esc(item.completed_by || "-")} (${esc(item.completed_at || "-")})</small>`;
+        compBanner.innerHTML = `<div class="calc-summary calc-complete" style="padding:15px;">${msg}</div>`;
+      } else {
+        compBanner.classList.add("hidden");
+        act.classList.remove("hidden");
+        document.getElementById("inpGiveNow").max = Number(item.refill_qty);
+        document.getElementById("inpGiveNow").value = Number(item.refill_qty);
+        document.getElementById("chipFull").classList.add("active");
+        document.getElementById("chipHalf").classList.remove("active");
+        document.getElementById("mobReceiverType").value = "self";
+        document.getElementById("mobReceiverName").value = "";
+        toggleMobReceiverName();
+        document.getElementById("confirmCheck").checked = false;
+        document.getElementById("confirmCheckRow").classList.toggle("had-check", Boolean(currentHadLasa.isHad));
+        document.getElementById("confirmCheckLbl").innerText = currentHadLasa.isHad
+          ? "🚨 Double-Check ยา HAD: ตรวจชื่อผู้ป่วย ความแรง และจำนวนยาซ้ำ 2 รอบแล้ว"
+          : "ตรวจสอบชื่อผู้ป่วยและจำนวนยาถูกต้องแล้ว";
+        const btn = document.getElementById("completeBtn");
+        btn.innerText = "✓ ยืนยันและบันทึก Log การจ่ายยา";
+        btn.disabled = true;
+        btn.style.opacity = "0.45";
+        updateMobileCalc();
+      }
+    }
+
+    function setGiveMode(mode) {
+      if (!currentItem) return;
+      const owed = Number(currentItem.refill_qty) || 0;
+      document.getElementById("chipFull").classList.toggle("active", mode === "full");
+      document.getElementById("chipHalf").classList.toggle("active", mode === "half");
+      document.getElementById("inpGiveNow").value = mode === "full" ? owed : Math.max(1, Math.floor(owed / 2));
+      updateMobileCalc();
+    }
+
+    function updateMobileCalc() {
+      if (!currentItem) return;
+      const owed = Number(currentItem.refill_qty) || 0;
+      let give = parseInt(document.getElementById("inpGiveNow").value, 10) || 0;
+      if (give > owed) { give = owed; document.getElementById("inpGiveNow").value = owed; }
+      const remain = Math.max(0, owed - give);
+      const sumBox = document.getElementById("mobileCalcSummary");
+      if (remain === 0) {
+        sumBox.className = "calc-summary calc-complete";
+        sumBox.innerHTML = `🎉 จ่ายวันนี้ <b>${give}</b> เม็ด → จ่ายครบถ้วน (ไม่มียอดค้าง)`;
+      } else {
+        sumBox.className = "calc-summary calc-partial";
+        sumBox.innerHTML = `📦 แบ่งจ่ายวันนี้ <b>${give}</b> เม็ด → ค้างรับต่ออีก <b>${remain}</b> เม็ด`;
+      }
+    }
+
+    function toggleMobReceiverName() {
+      const v = document.getElementById("mobReceiverType")?.value || "self";
+      document.getElementById("wrapMobReceiverName").classList.toggle("hidden", v === "self");
+    }
+
+    function toggleBtn() {
+      const chk = document.getElementById("confirmCheck").checked;
+      const btn = document.getElementById("completeBtn");
+      btn.disabled = !chk;
+      btn.style.opacity = chk ? "1" : "0.45";
+    }
+
+    function playMobileSuccessSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.08);
+          g.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.35);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.08);
+          osc.stop(ctx.currentTime + idx * 0.08 + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    async function submitDispense() {
+      if (!currentItem) return;
+      const giveQty = parseInt(document.getElementById("inpGiveNow").value, 10) || 0;
+      if (giveQty <= 0) { showToast("กรุณาระบุจำนวนยาที่จ่ายให้ถูกต้อง"); return; }
+
+      const btn = document.getElementById("completeBtn");
+      btn.innerText = "⏳ กำลังบันทึก Log...";
+      btn.disabled = true;
+
+      try {
+        const res = await callApi({
+          action: "dispense",
+          id: currentItem.id,
+          give_qty: giveQty,
+          receiver_type: document.getElementById("mobReceiverType")?.value || "self",
+          receiver_name: (document.getElementById("mobReceiverName")?.value || "").trim()
+        });
+
+        if (res && res.status === "success") {
+          playMobileSuccessSound();
+          if (res.item) renderRefill(res);
+          const staffName = currentUser.name || currentUser.username;
+          const ov = document.getElementById("celebrateOverlay");
+          if (res.mode === "partial") {
+            document.getElementById("celeIcon").innerText = "📦";
+            document.getElementById("celeTitle").innerText = "แบ่งจ่ายและค้างยาต่อสำเร็จ!";
+            document.getElementById("celeDesc").innerHTML =
+              `ผู้ทำรายการ: <b>${esc(staffName)}</b><br>จ่ายวันนี้: <b>${res.give_qty} เม็ด</b> (สะสม ${res.dispensed_qty}/${currentItem.total_qty})<br><b style="color:var(--amber);font-size:17px;">⏳ คงเหลือค้างรับต่อ: ${res.refill_qty} เม็ด</b>`;
+          } else {
+            document.getElementById("celeIcon").innerText = "✓";
+            document.getElementById("celeTitle").innerText = "จ่ายยา Refill ครบถ้วนแล้ว!";
+            document.getElementById("celeDesc").innerHTML =
+              `ส่งมอบยาให้ <b>${esc(currentItem.full_name)}</b> ครบตามจำนวนแล้ว<br>ผู้ส่งมอบ: <b>${esc(staffName)}</b>`;
+          }
+          const nextBox = document.getElementById("celeNextDrugBox");
+          if (res.otherPending && res.otherPending.length > 0) {
+            const nextDrug = res.otherPending[0];
+            nextBox.innerHTML = `<button class="btn btn-success" onclick="switchMobileRefill('${esc(nextDrug.id)}')">💊 จ่ายยาตัวถัดไป (${esc(nextDrug.drug_name)}) ➔</button>`;
+          } else {
+            nextBox.innerHTML = "";
+          }
+          ov.classList.remove("hidden");
+        } else {
+          showToast(res?.message || "บันทึกการจ่ายยาไม่สำเร็จ");
+          btn.innerText = "✓ ยืนยันและบันทึก Log การจ่ายยา";
+          btn.disabled = false;
+        }
+      } catch (e) {
+        showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
+        btn.innerText = "✓ ยืนยันและบันทึก Log การจ่ายยา";
+        btn.disabled = false;
+      }
+    }
+
+    function closeCelebrateOverlay() {
+      document.getElementById("celebrateOverlay")?.classList.add("hidden");
+    }
+
+    async function runMobileSearch() {
+      const q = (document.getElementById("mobSearchInp")?.value || "").trim();
+      const box = document.getElementById("mobSearchResults");
+      if (!q) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      box.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--muted);">⏳ กำลังค้นหา...</div>';
+      try {
+        const res = await callApi({ action: "searchRefills", query: q });
+        const list = res?.results || [];
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--muted);">ไม่พบรายการที่ตรงกับคำค้นหา</div>';
+          return;
+        }
+        box.innerHTML = list.map(r => `
+          <button type="button" class="mob-search-item" onclick="switchMobileRefill('${esc(r.id)}')">
+            <div style="min-width:0;"><b>${esc(r.full_name)}</b> <small>(HN ${esc(r.hn)})</small><br><small style="color:var(--accent);">${esc(r.drug_name)} • ${esc(r.id)}</small></div>
+            <span class="hn-pill" style="${r.status === "pending" ? "color:var(--coral);background:rgba(225,61,72,.12);" : "color:var(--teal);background:rgba(14,165,114,.12);"}">${r.status === "pending" ? "ค้าง " + r.refill_qty : "ครบแล้ว"}</span>
+          </button>`).join("");
+      } catch (e) {
+        box.innerHTML = '<div style="text-align:center;color:var(--coral);font-size:12.5px;">ค้นหาไม่สำเร็จ</div>';
+      }
+    }
+
+    function openPhoneModal() {
+      if (!currentItem) return;
+      document.getElementById("phoneModalSub").innerText = `${currentItem.full_name} (HN ${currentItem.hn})`;
+      document.getElementById("inpMobPhone").value = String(currentItem.phone || "").replace(/^'/, "").trim();
+      document.getElementById("phoneModal").classList.remove("hidden");
+    }
+    function closePhoneModal() { document.getElementById("phoneModal")?.classList.add("hidden"); }
+    async function savePhoneModal() {
+      if (!currentItem) return;
+      const phone = (document.getElementById("inpMobPhone").value || "").trim();
+      const res = await callApi({ action: "updatePhone", hn: currentItem.hn, phone });
+      if (res && res.status === "success") {
+        closePhoneModal();
+        showToast("✅ บันทึกเบอร์โทรเรียบร้อย");
+        await switchMobileRefill(currentItem.id);
+      } else {
+        showToast(res?.message || "บันทึกเบอร์โทรไม่สำเร็จ");
+      }
+    }
+
+    async function mobileLogout() {
+      try { await callApi({ action: "logout" }); } catch (e) {}
+      localStorage.removeItem("redose_mob_device_sig_v3");
+      sessionStorage.removeItem("redose_mob_device_sig_v3");
+      deviceSig = "";
+      currentUser = null;
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    initBoot();
+  </script>
+</body>
+</html>
